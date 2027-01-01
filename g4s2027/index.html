@@ -259,11 +259,20 @@ html,body{overflow-x:hidden!important;overflow-y:auto!important}
  .g4s-panel{padding:14px 10px!important}
 }
 
+
+/* Texte au-dessus de l’image, image ajustée à l’espace restant de la case */
+.g4s-cell-content{position:absolute!important;inset:0!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:0!important;overflow:hidden!important;padding:3px!important;box-sizing:border-box!important}
+.g4s-cell-content span{order:0!important;position:relative!important;z-index:2!important;display:block!important;flex:0 0 auto!important;width:100%!important;max-height:34%!important;overflow:hidden!important;padding:3px 2px!important;margin:0!important;background:#071321b8!important;font-size:clamp(7px,.8vw,11px)!important;line-height:1.12!important;text-align:center!important;overflow-wrap:anywhere!important;text-shadow:0 1px 4px #000!important;box-sizing:border-box!important}
+.g4s-cell-content img{order:1!important;position:relative!important;display:block!important;flex:1 1 auto!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;object-fit:cover!important;object-position:center!important;border-radius:2px!important}
+.g4s-cell-content:not(:has(img)){justify-content:center!important}
+.g4s-cell-content:not(:has(img)) span{max-height:100%!important;margin:auto!important;background:transparent!important}
 </style></head><body><div class="g4s-brand">G4S 2027</div><main class="g4s-workspace">
 <aside class="g4s-panel g4s-create-panel">
   <div class="g4s-panel-kicker">TON BINGO 2027</div><h2>Nouvelle idée</h2>
   <label class="g4s-field-label" for="g4s-idea-name">Nom de la case</label>
   <input id="g4s-idea-name" class="g4s-text-input" maxlength="70" placeholder="Ex. Une sortie tous ensemble">
+  <label class="g4s-field-label" for="g4s-idea-color">Couleur du texte</label>
+  <input id="g4s-idea-color" type="color" value="#eaf8ff" aria-label="Couleur du texte de l’idée" style="width:100%;height:34px;background:transparent;border:1px solid #6acde477;border-radius:8px;padding:3px;margin:0 0 10px">
   <label class="g4s-field-label" for="g4s-idea-image">Image de la case</label>
   <label class="g4s-upload" for="g4s-idea-image"><span class="g4s-upload-icon">＋</span><span id="g4s-upload-label">Choisir une image</span></label>
   <input id="g4s-idea-image" type="file" accept="image/*" hidden>
@@ -280,6 +289,7 @@ html,body{overflow-x:hidden!important;overflow-y:auto!important}
  const list=document.getElementById('g4s-idea-list');
  const nameInput=document.getElementById('g4s-idea-name');
  const imageInput=document.getElementById('g4s-idea-image');
+ const colorInput=document.getElementById('g4s-idea-color');
  const preview=document.getElementById('g4s-image-preview');
  const uploadLabel=document.getElementById('g4s-upload-label');
  const addButton=document.getElementById('g4s-add-idea');
@@ -297,7 +307,7 @@ html,body{overflow-x:hidden!important;overflow-y:auto!important}
   cells.forEach(cell=>{
    const old=cell.querySelector('.g4s-cell-content');if(old)old.remove();
    const idea=byId(placements[cell.dataset.cell]);cell.classList.toggle('has-idea',!!idea);
-   if(idea){const content=document.createElement('div');content.className='g4s-cell-content';if(idea.image){const img=document.createElement('img');img.src=idea.image;img.alt='';content.appendChild(img)}const label=document.createElement('span');label.textContent=idea.name;content.appendChild(label);cell.appendChild(content)}
+   if(idea){const content=document.createElement('div');content.className='g4s-cell-content';if(idea.image){const img=document.createElement('img');img.src=idea.image;img.alt='';content.appendChild(img)}const label=document.createElement('span');label.textContent=idea.name;label.style.color=idea.color||'#eaf8ff';content.appendChild(label);cell.appendChild(content)}
   });
  }
  function renderList(){
@@ -323,7 +333,7 @@ html,body{overflow-x:hidden!important;overflow-y:auto!important}
  });
  addButton.addEventListener('click',()=>{
   const name=nameInput.value.trim();if(!name){nameInput.focus();selectionNote.textContent='Ajoute un nom à ton idée avant de valider.';return}
-  ideas.push({id:'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,image:pendingImage});
+  ideas.push({id:'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,image:pendingImage,color:colorInput?colorInput.value:'#eaf8ff'});
   nameInput.value='';imageInput.value='';pendingImage='';preview.textContent='Aucune image sélectionnée';uploadLabel.textContent='Choisir une image';selectedId=ideas[ideas.length-1].id;persist();renderList();selectionNote.textContent='Idée ajoutée et sélectionnée : clique sur une case du bingo.';
  });
  list.addEventListener('click',event=>{
