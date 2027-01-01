@@ -278,11 +278,14 @@ html,body{overflow-x:hidden!important;overflow-y:auto!important}
 .g4s-bingo-free{font-size:clamp(30px,5.175vw,69px)!important}
 @media(max-width:620px){.g4s-bingo-free{font-size:clamp(28.5px,5.7vw,51px)!important}}
 
- .g4s-selected-area{margin:0 0 16px}.g4s-selected-area h2{font-size:15px;margin:0 0 8px}.g4s-selected-list{min-height:44px}.g4s-idea-actions{flex-wrap:wrap}.g4s-idea-actions button{white-space:nowrap}.g4s-ideas-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}.g4s-ideas-heading h2{margin:0}.g4s-ideas-heading button{flex:0 0 auto;border:1px solid #ff9aab88;border-radius:6px;background:#ff829012;color:#ffe1e7;padding:5px 7px;font-size:9px;cursor:pointer}.g4s-ideas-heading button:hover{background:#ff82902b}</style></head><body><div class="g4s-brand">G4S 2027</div><main class="g4s-workspace">
+ .g4s-selected-area{margin:0 0 16px}.g4s-selected-area h2{font-size:15px;margin:0 0 8px}.g4s-selected-list{min-height:44px}.g4s-idea-actions{flex-wrap:wrap}.g4s-idea-actions button{white-space:nowrap}.g4s-ideas-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}.g4s-ideas-heading h2{margin:0}.g4s-ideas-heading button{flex:0 0 auto;border:1px solid #ff9aab88;border-radius:6px;background:#ff829012;color:#ffe1e7;padding:5px 7px;font-size:9px;cursor:pointer}.g4s-ideas-heading button:hover{background:#ff82902b} .g4s-bingo-grid:not(.is-admin) .g4s-bingo-cell:not(.g4s-bingo-free){pointer-events:none;cursor:default}
+</style></head><body><div class="g4s-brand">G4S 2027</div><main class="g4s-workspace">
 <aside class="g4s-panel g4s-create-panel">
   <div class="g4s-panel-kicker">IDÉES POUR LE BINGO</div><section class="g4s-selected-area"><h2>Sélectionner*</h2><div id="g4s-selected-list" class="g4s-selected-list"><div class="g4s-empty-state">Aucune idée sélectionnée.</div></div></section><h2 id="g4s-editor-title">Nouvelle idée</h2>
   <label class="g4s-field-label" for="g4s-idea-name">Nom de la case</label>
   <input id="g4s-idea-name" class="g4s-text-input" maxlength="70" placeholder="Ex. Une sortie tous ensemble">
+  <label class="g4s-field-label" for="g4s-idea-author">Proposé par</label>
+  <input id="g4s-idea-author" class="g4s-text-input" maxlength="50" placeholder="Ton prénom ou pseudo">
   <label class="g4s-field-label" for="g4s-idea-color">Couleur du texte</label>
   <input id="g4s-idea-color" type="color" value="#eaf8ff" aria-label="Couleur du texte de l’idée" style="width:100%;height:34px;background:transparent;border:1px solid #6acde477;border-radius:8px;padding:3px;margin:0 0 10px">
   <label class="g4s-field-label" for="g4s-idea-image">Image de la case</label>
@@ -301,6 +304,7 @@ html,body{overflow-x:hidden!important;overflow-y:auto!important}
  const selectedList=document.getElementById('g4s-selected-list');
  const editorTitle=document.getElementById('g4s-editor-title');
  const nameInput=document.getElementById('g4s-idea-name');
+ const authorInput=document.getElementById('g4s-idea-author');
  const imageInput=document.getElementById('g4s-idea-image');
  const colorInput=document.getElementById('g4s-idea-color');
  const preview=document.getElementById('g4s-image-preview');
@@ -318,11 +322,11 @@ html,body{overflow-x:hidden!important;overflow-y:auto!important}
  const note=msg=>{selectionNote.textContent=msg};
  async function loadAll(){
   const [{data:ideaRows,error:ideaError},{data:placeRows,error:placeError}]=await Promise.all([
-   client.from('g4s_ideas').select('id,title,image_url,color,created_at').order('created_at',{ascending:true}),
+   client.from('g4s_ideas').select('id,title,author_name,image_url,color,created_at').order('created_at',{ascending:true}),
    client.from('g4s_placements').select('cell_index,idea_id')
   ]);
   if(ideaError)throw ideaError;if(placeError)throw placeError;
-  ideas=(ideaRows||[]).map(row=>({id:row.id,name:row.title,image:row.image_url||'',color:row.color||'#eaf8ff'}));
+  ideas=(ideaRows||[]).map(row=>({id:row.id,name:row.title,author:row.author_name||'',image:row.image_url||'',color:row.color||'#eaf8ff'}));
   placements={};(placeRows||[]).forEach(row=>{placements[String(row.cell_index)]=row.idea_id});
   if(selectedId&&!byId(selectedId))selectedId=null;
   renderCells();renderList();
@@ -338,7 +342,9 @@ html,body{overflow-x:hidden!important;overflow-y:auto!important}
   card.innerHTML=thumb+'<div><div class="g4s-idea-name">'+escapeHtml(idea.name)+'</div><div class="g4s-idea-actions"><button type="button" data-action="unselect" data-id="'+idea.id+'">Désélectionner</button></div></div>';selectedList.appendChild(card);
  }
  function renderCells(){
+  grid.classList.toggle('is-admin',isAdmin);
   cells.forEach(cell=>{
+   const input=cell.querySelector('input[type="checkbox"]');if(input)input.disabled=!isAdmin;
    const old=cell.querySelector('.g4s-cell-content');if(old)old.remove();
    const idea=byId(placements[cell.dataset.cell]);cell.classList.toggle('has-idea',!!idea);
    if(idea){const content=document.createElement('div');content.className='g4s-cell-content';if(idea.image){const img=document.createElement('img');img.src=idea.image;img.alt='';content.appendChild(img)}const label=document.createElement('span');label.textContent=idea.name;label.style.color=idea.color||'#eaf8ff';content.appendChild(label);cell.appendChild(content)}
@@ -350,10 +356,12 @@ html,body{overflow-x:hidden!important;overflow-y:auto!important}
   ideas.forEach(idea=>{
    const card=document.createElement('div');card.className='g4s-idea-card'+(selectedId===idea.id?' is-selected':'');
    const thumb=idea.image?'<img class="g4s-idea-thumb" src="'+idea.image+'" alt="">':'<div class="g4s-idea-thumb g4s-idea-thumb-placeholder">✧</div>';
+   const alreadyPlaced=Object.values(placements).includes(idea.id);
    const actions=isAdmin
-    ?'<button type="button" data-action="select" data-id="'+idea.id+'">'+(selectedId===idea.id?'Sélectionnée':'Placer')+'</button><button type="button" data-action="edit" data-id="'+idea.id+'">Modifier</button><button type="button" data-action="delete" data-id="'+idea.id+'">Supprimer</button>'
-    :'<span class="g4s-idea-name">Proposée par la communauté</span>';
-   card.innerHTML=thumb+'<div><div class="g4s-idea-name">'+escapeHtml(idea.name)+'</div><div class="g4s-idea-actions">'+actions+'</div></div>';
+    ?(alreadyPlaced?'<span class="g4s-idea-name">Déjà dans le bingo</span>':'<button type="button" data-action="select" data-id="'+idea.id+'">'+(selectedId===idea.id?'Sélectionnée':'Placer')+'</button>')+'<button type="button" data-action="edit" data-id="'+idea.id+'">Modifier</button><button type="button" data-action="delete" data-id="'+idea.id+'">Supprimer</button>'
+    :'<span class="g4s-idea-name">'+(idea.author?'Proposée par '+escapeHtml(idea.author):'Proposée par la communauté')+'</span>';
+   const authorLine=idea.author?'<div class="g4s-panel-hint">Proposé par : '+escapeHtml(idea.author)+'</div>':'';
+   card.innerHTML=thumb+'<div><div class="g4s-idea-name">'+escapeHtml(idea.name)+'</div>'+authorLine+'<div class="g4s-idea-actions">'+actions+'</div></div>';
    list.appendChild(card);
   });
   renderSelected();
@@ -363,7 +371,7 @@ html,body{overflow-x:hidden!important;overflow-y:auto!important}
   note(isAdmin?(selectedId?'Idée sélectionnée : clique sur une case du bingo pour la placer.':'Sélectionne une idée, puis clique sur une case.'):'Tout le monde peut proposer une idée. Le placement dans la grille est réservé à l’administrateur.');
  }
  const resetEditor=()=>{
-  editingId=null;nameInput.value='';imageInput.value='';pendingImage='';preview.textContent='Aucune image sélectionnée';uploadLabel.textContent='Choisir une image';
+  editingId=null;nameInput.value='';if(authorInput)authorInput.value='';imageInput.value='';pendingImage='';preview.textContent='Aucune image sélectionnée';uploadLabel.textContent='Choisir une image';
   if(colorInput)colorInput.value='#eaf8ff';addButton.textContent='Ajouter à mes idées';if(editorTitle)editorTitle.textContent='Nouvelle idée';
  };
  imageInput.addEventListener('change',()=>{
@@ -384,12 +392,12 @@ html,body{overflow-x:hidden!important;overflow-y:auto!important}
    if(editingId){
     if(!isAdmin)throw new Error('Seul l’administrateur peut modifier une idée.');
     const idea=byId(editingId);if(!idea)return;
-    const patch={title:name,color:colorInput?colorInput.value:'#eaf8ff'};
+    const patch={title:name,author_name:authorInput?authorInput.value.trim().slice(0,50)||null:null,color:colorInput?colorInput.value:'#eaf8ff'};
     if(pendingImage)patch.image_url=pendingImage;
     const {error}=await client.from('g4s_ideas').update(patch).eq('id',editingId);if(error)throw error;
     selectedId=editingId;resetEditor();await loadAll();note('Idée modifiée et partagée.');
    }else{
-    const {data,error}=await client.from('g4s_ideas').insert({title:name,image_url:pendingImage||null,color:colorInput?colorInput.value:'#eaf8ff'}).select('id').single();
+    const {data,error}=await client.from('g4s_ideas').insert({title:name,author_name:authorInput?authorInput.value.trim().slice(0,50)||null:null,image_url:pendingImage||null,color:colorInput?colorInput.value:'#eaf8ff'}).select('id').single();
     if(error)throw error;resetEditor();await loadAll();if(isAdmin)selectedId=data.id;renderList();
     note('Idée ajoutée à la collection commune !');
    }
@@ -401,7 +409,7 @@ html,body{overflow-x:hidden!important;overflow-y:auto!important}
   const button=event.target.closest('button[data-action]');if(!button||!isAdmin)return;const id=button.dataset.id;
   if(button.dataset.action==='select')selectedId=selectedId===id?null:id;
   if(button.dataset.action==='edit'){
-   const idea=byId(id);if(!idea)return;editingId=id;nameInput.value=idea.name;if(colorInput)colorInput.value=idea.color||'#eaf8ff';
+   const idea=byId(id);if(!idea)return;editingId=id;nameInput.value=idea.name;if(authorInput)authorInput.value=idea.author||'';if(colorInput)colorInput.value=idea.color||'#eaf8ff';
    pendingImage='';preview.innerHTML=idea.image?'<img src="'+idea.image+'" alt="Aperçu">':'Aucune image sélectionnée';
    uploadLabel.textContent=idea.image?'Conserver ou remplacer l’image':'Choisir une image';addButton.textContent='Enregistrer les modifications';
    if(editorTitle)editorTitle.textContent='Modifier une idée';nameInput.focus();
@@ -416,10 +424,11 @@ html,body{overflow-x:hidden!important;overflow-y:auto!important}
  });
  grid.addEventListener('click',async event=>{
   const cell=event.target.closest('.g4s-bingo-cell:not(.g4s-bingo-free)');if(!cell)return;
-  if(!isAdmin){note('Seul l’administrateur peut modifier les cases du bingo.');return}
+  if(!isAdmin)return;
   if(selectedId){
+   if(Object.values(placements).includes(selectedId)){selectedId=null;renderList();note('Cette idée est déjà placée dans le bingo.');return}
    const {error}=await client.from('g4s_placements').upsert({cell_index:Number(cell.dataset.cell),idea_id:selectedId,updated_at:new Date().toISOString()},{onConflict:'cell_index'});
-   if(error){note(error.message);return}await loadAll();note('Idée placée dans le bingo partagé.');return;
+   if(error){note(error.message.includes('g4s_placements_one_use_per_idea')?'Cette idée est déjà utilisée dans le bingo.':error.message);return}selectedId=null;await loadAll();note('Idée placée dans le bingo partagé.');return;
   }
   if(placements[cell.dataset.cell]){
    const {error}=await client.from('g4s_placements').delete().eq('cell_index',Number(cell.dataset.cell));
@@ -435,7 +444,7 @@ html,body{overflow-x:hidden!important;overflow-y:auto!important}
    isAdmin=session?.user?.app_metadata?.role==='g4s_admin';
    await loadAll();
    client.channel('g4s2027-shared-bingo').on('postgres_changes',{event:'*',schema:'public',table:'g4s_ideas'},()=>loadAll().catch(err=>note(err.message))).on('postgres_changes',{event:'*',schema:'public',table:'g4s_placements'},()=>loadAll().catch(err=>note(err.message))).subscribe();
-   client.auth.onAuthStateChange((_event,session)=>{const next=session?.user?.app_metadata?.role==='g4s_admin';if(next!==isAdmin){isAdmin=next;selectedId=null;renderList()}});
+   client.auth.onAuthStateChange((_event,session)=>{const next=session?.user?.app_metadata?.role==='g4s_admin';if(next!==isAdmin){isAdmin=next;selectedId=null;renderCells();renderList()}});
   }catch(err){note('Erreur de chargement du bingo partagé : '+(err.message||'connexion impossible'))}
  }
  init();
