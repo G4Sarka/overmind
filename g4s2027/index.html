@@ -275,12 +275,12 @@ html,body{overflow-x:hidden!important;overflow-y:auto!important}
 
 
 /* Légère augmentation du titre central, sans changer sa typographie */
-.g4s-bingo-free{font-size:clamp(40px,6.9vw,92px)!important}
-@media(max-width:620px){.g4s-bingo-free{font-size:clamp(38px,7.6vw,68px)!important}}
+.g4s-bingo-free{font-size:clamp(30px,5.175vw,69px)!important}
+@media(max-width:620px){.g4s-bingo-free{font-size:clamp(28.5px,5.7vw,51px)!important}}
 
-</style></head><body><div class="g4s-brand">G4S 2027</div><main class="g4s-workspace">
+ .g4s-selected-area{margin:0 0 16px}.g4s-selected-area h2{font-size:15px;margin:0 0 8px}.g4s-selected-list{min-height:44px}.g4s-idea-actions{flex-wrap:wrap}.g4s-idea-actions button{white-space:nowrap}</style></head><body><div class="g4s-brand">G4S 2027</div><main class="g4s-workspace">
 <aside class="g4s-panel g4s-create-panel">
-  <div class="g4s-panel-kicker">TON BINGO 2027</div><h2>Nouvelle idée</h2>
+  <div class="g4s-panel-kicker">TON BINGO 2027</div><section class="g4s-selected-area"><h2>Sélectionner*</h2><div id="g4s-selected-list" class="g4s-selected-list"><div class="g4s-empty-state">Aucune idée sélectionnée.</div></div></section><h2 id="g4s-editor-title">Nouvelle idée</h2>
   <label class="g4s-field-label" for="g4s-idea-name">Nom de la case</label>
   <input id="g4s-idea-name" class="g4s-text-input" maxlength="70" placeholder="Ex. Une sortie tous ensemble">
   <label class="g4s-field-label" for="g4s-idea-color">Couleur du texte</label>
@@ -299,6 +299,8 @@ html,body{overflow-x:hidden!important;overflow-y:auto!important}
 (()=>{
  const grid=document.querySelector('.g4s-bingo-grid');
  const list=document.getElementById('g4s-idea-list');
+ const selectedList=document.getElementById('g4s-selected-list');
+ const editorTitle=document.getElementById('g4s-editor-title');
  const nameInput=document.getElementById('g4s-idea-name');
  const imageInput=document.getElementById('g4s-idea-image');
  const colorInput=document.getElementById('g4s-idea-color');
@@ -308,13 +310,20 @@ html,body{overflow-x:hidden!important;overflow-y:auto!important}
  const selectionNote=document.getElementById('g4s-selection-note');
  if(!grid||!list||!nameInput||!imageInput||!addButton)return;
  const KEY='g4s2027_bingo_ideas_v1';
- let ideas=[],placements={},selectedId=null,pendingImage='';
+ let ideas=[],placements={},selectedId=null,pendingImage='',editingId=null;
  try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');ideas=Array.isArray(saved.ideas)?saved.ideas:[];placements=saved.placements&&typeof saved.placements==='object'?saved.placements:{}}catch(e){}
  const cells=[...grid.querySelectorAll('.g4s-bingo-cell:not(.g4s-bingo-free)')];
  cells.forEach((cell,index)=>{cell.dataset.cell=String(index);});
  const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify({ideas,placements}))}catch(e){selectionNote.textContent='Stockage plein : essaie une image plus légère.'}};
  const escapeHtml=value=>String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
  const byId=id=>ideas.find(item=>item.id===id);
+ function renderSelected(){
+  if(!selectedList)return;selectedList.innerHTML='';const idea=byId(selectedId);
+  if(!idea){selectedList.innerHTML='<div class="g4s-empty-state">Aucune idée sélectionnée.</div>';return}
+  const card=document.createElement('div');card.className='g4s-idea-card is-selected';
+  const thumb=idea.image?'<img class="g4s-idea-thumb" src="'+idea.image+'" alt="">':'<div class="g4s-idea-thumb g4s-idea-thumb-placeholder">✧</div>';
+  card.innerHTML=thumb+'<div><div class="g4s-idea-name">'+escapeHtml(idea.name)+'</div><div class="g4s-idea-actions"><button type="button" data-action="unselect" data-id="'+idea.id+'">Désélectionner</button></div></div>';selectedList.appendChild(card);
+ }
  function renderCells(){
   cells.forEach(cell=>{
    const old=cell.querySelector('.g4s-cell-content');if(old)old.remove();
@@ -331,6 +340,7 @@ html,body{overflow-x:hidden!important;overflow-y:auto!important}
    card.innerHTML=thumb+'<div><div class="g4s-idea-name">'+escapeHtml(idea.name)+'</div><div class="g4s-idea-actions"><button type="button" data-action="select" data-id="'+idea.id+'">'+(selectedId===idea.id?'Sélectionnée':'Placer')+'</button><button type="button" data-action="delete" data-id="'+idea.id+'">Supprimer</button></div></div>';
    list.appendChild(card);
   });
+  renderSelected();
   selectionNote.textContent=selectedId?'Idée sélectionnée : clique sur une case du bingo pour la placer.':'Sélectionne une idée, puis clique sur une case.';
  }
  imageInput.addEventListener('change',()=>{
@@ -343,16 +353,20 @@ html,body{overflow-x:hidden!important;overflow-y:auto!important}
   };img.src=reader.result};
   reader.readAsDataURL(file);
  });
+ const resetEditor=()=>{editingId=null;nameInput.value='';imageInput.value='';pendingImage='';preview.textContent='Aucune image sélectionnée';uploadLabel.textContent='Choisir une image';if(colorInput)colorInput.value='#eaf8ff';addButton.textContent='Ajouter à mes idées';if(editorTitle)editorTitle.textContent='Nouvelle idée'};
  addButton.addEventListener('click',()=>{
   const name=nameInput.value.trim();if(!name){nameInput.focus();selectionNote.textContent='Ajoute un nom à ton idée avant de valider.';return}
+  if(editingId){const idea=byId(editingId);if(!idea)return;idea.name=name;if(pendingImage)idea.image=pendingImage;idea.color=colorInput?colorInput.value:'#eaf8ff';selectedId=idea.id;resetEditor();persist();renderCells();renderList();selectionNote.textContent='Idée modifiée.';return}
   ideas.push({id:'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,image:pendingImage,color:colorInput?colorInput.value:'#eaf8ff'});
   nameInput.value='';imageInput.value='';pendingImage='';preview.textContent='Aucune image sélectionnée';uploadLabel.textContent='Choisir une image';selectedId=ideas[ideas.length-1].id;persist();renderList();selectionNote.textContent='Idée ajoutée et sélectionnée : clique sur une case du bingo.';
  });
  list.addEventListener('click',event=>{
   const button=event.target.closest('button[data-action]');if(!button)return;const id=button.dataset.id;
   if(button.dataset.action==='select'){selectedId=selectedId===id?null:id}
-  if(button.dataset.action==='delete'){ideas=ideas.filter(item=>item.id!==id);Object.keys(placements).forEach(key=>{if(placements[key]===id)delete placements[key]});if(selectedId===id)selectedId=null;persist();renderCells()}
-  renderList();
+  if(button.dataset.action==='unselect'){selectedId=null}
+  if(button.dataset.action==='edit'){const idea=byId(id);if(!idea)return;editingId=id;nameInput.value=idea.name;if(colorInput)colorInput.value=idea.color||'#eaf8ff';pendingImage='';preview.innerHTML=idea.image?'<img src="'+idea.image+'" alt="Aperçu">':'Aucune image sélectionnée';uploadLabel.textContent=idea.image?'Conserver ou remplacer l’image':'Choisir une image';addButton.textContent='Enregistrer les modifications';if(editorTitle)editorTitle.textContent='Modifier une idée';nameInput.focus()}
+  if(button.dataset.action==='delete'){ideas=ideas.filter(item=>item.id!==id);Object.keys(placements).forEach(key=>{if(placements[key]===id)delete placements[key]});if(selectedId===id)selectedId=null;if(editingId===id)resetEditor();persist();renderCells()}
+  persist();renderList();
  });
  grid.addEventListener('click',event=>{
   const cell=event.target.closest('.g4s-bingo-cell:not(.g4s-bingo-free)');if(!cell)return;
