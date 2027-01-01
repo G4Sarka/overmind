@@ -337,7 +337,7 @@ html,body{overflow-x:hidden!important;overflow-y:auto!important}
   ideas.forEach(idea=>{
    const card=document.createElement('div');card.className='g4s-idea-card'+(selectedId===idea.id?' is-selected':'');
    const thumb=idea.image?'<img class="g4s-idea-thumb" src="'+idea.image+'" alt="">':'<div class="g4s-idea-thumb g4s-idea-thumb-placeholder">✧</div>';
-   card.innerHTML=thumb+'<div><div class="g4s-idea-name">'+escapeHtml(idea.name)+'</div><div class="g4s-idea-actions"><button type="button" data-action="select" data-id="'+idea.id+'">'+(selectedId===idea.id?'Sélectionnée':'Placer')+'</button><button type="button" data-action="delete" data-id="'+idea.id+'">Supprimer</button></div></div>';
+   card.innerHTML=thumb+'<div><div class="g4s-idea-name">'+escapeHtml(idea.name)+'</div><div class="g4s-idea-actions"><button type="button" data-action="select" data-id="'+idea.id+'">'+(selectedId===idea.id?'Sélectionnée':'Placer')+'</button><button type="button" data-action="edit" data-id="'+idea.id+'">Modifier</button><button type="button" data-action="delete" data-id="'+idea.id+'">Supprimer</button></div></div>';
    list.appendChild(card);
   });
   renderSelected();
