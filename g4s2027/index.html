@@ -187,6 +187,72 @@ html,body{overflow-x:hidden!important;overflow-y:auto!important}
 @media(max-width:1050px){.g4s-workspace{grid-template-columns:minmax(170px,210px) minmax(300px,1fr);max-width:900px}.g4s-ideas-panel{grid-column:1/-1;max-height:none}.g4s-idea-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}}
 @media(max-width:650px){.g4s-workspace{display:flex;flex-direction:column;padding:78px 12px 55px;gap:14px}.g4s-bingo-wrap{order:1;width:100%}.g4s-create-panel{order:2;max-height:none}.g4s-ideas-panel{order:3;max-height:none}.g4s-bingo{width:min(94vw,calc(100svh - 170px))!important}.g4s-panel{padding:15px}.g4s-idea-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+/* Recentrage du bingo et panneaux d'idées transparents */
+.g4s-workspace{
+  position:relative!important;
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  min-height:100svh!important;
+  padding:0!important;
+  margin:0!important;
+}
+.g4s-bingo-wrap{
+  position:absolute!important;
+  left:50%!important;
+  top:50%!important;
+  transform:translate(-50%,-50%)!important;
+  width:min(94vw,calc(100svh - 155px))!important;
+  min-height:0!important;
+  padding:0!important;
+  margin:0!important;
+}
+.g4s-bingo{
+  width:100%!important;
+  max-width:760px!important;
+}
+.g4s-panel{
+  position:absolute!important;
+  top:50%!important;
+  transform:translateY(-50%)!important;
+  width:clamp(175px,15vw,225px)!important;
+  max-height:72svh!important;
+  padding:16px 13px!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  box-shadow:none!important;
+}
+.g4s-create-panel{left:clamp(12px,2.2vw,34px)!important}
+.g4s-ideas-panel{right:clamp(12px,2.2vw,34px)!important}
+.g4s-panel h2{color:#eaf8ff;text-shadow:0 2px 12px #071321}
+.g4s-panel-kicker{color:#a1eaff;text-shadow:0 1px 8px #071321}
+.g4s-field-label,.g4s-panel-hint,.g4s-selection-note{color:#d0e5ef;text-shadow:0 1px 8px #071321}
+.g4s-text-input,.g4s-upload,.g4s-image-preview,.g4s-idea-card,.g4s-selection-note{
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.g4s-text-input{border:1px solid #a6eaff88!important}
+.g4s-upload{border:1px dashed #a6eaff99!important}
+.g4s-image-preview{border:1px solid #a6eaff55!important}
+.g4s-idea-card{border:1px solid #a6eaff66!important}
+.g4s-idea-card.is-selected{border-color:#d1f8ff!important;background:#a6eaff12!important}
+.g4s-selection-note{border:1px solid #a6eaff44!important}
+.g4s-primary-btn{background:transparent!important;border-color:#a6eaffaa!important}
+@media(max-width:1050px){
+ .g4s-workspace{display:flex!important;flex-direction:column!important;align-items:center!important;gap:14px!important;padding:78px 12px 55px!important}
+ .g4s-bingo-wrap{position:relative!important;left:auto!important;top:auto!important;transform:none!important;order:1!important;width:min(94vw,calc(100svh - 170px))!important;margin:0 auto!important}
+ .g4s-panel{position:relative!important;left:auto!important;right:auto!important;top:auto!important;transform:none!important;width:min(100%,720px)!important;max-height:none!important;margin:0 auto!important}
+ .g4s-create-panel{order:2!important}
+ .g4s-ideas-panel{order:3!important}
+}
+@media(max-width:650px){
+ .g4s-bingo-wrap{width:min(94vw,calc(100svh - 170px))!important}
+ .g4s-panel{padding:14px 10px!important}
+}
+
 </style></head><body><div class="g4s-brand">G4S 2027</div><main class="g4s-workspace">
 <aside class="g4s-panel g4s-create-panel">
   <div class="g4s-panel-kicker">TON BINGO 2027</div><h2>Nouvelle idée</h2>
