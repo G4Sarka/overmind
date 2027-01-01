@@ -19,7 +19,7 @@ form.addEventListener("submit",async e=>{
   const {data,error}=await client.auth.signInWithPassword({email:pseudo+"@g4s2027.invalid",password});
   if(error) throw error;
   if(data.user?.app_metadata?.role!=="g4s_admin"){await client.auth.signOut();throw new Error("Ce compte n’a pas les droits administrateur.");}
-  status.textContent="Connexion réussie. Le panneau de gestion sera disponible ici après raccordement du bingo partagé.";
+  status.textContent="Connexion réussie ! Ouverture du bingo partagé…";window.location.href="./";
  }catch(err){status.textContent=err.message==="Invalid login credentials"?"Pseudo ou mot de passe incorrect.":(err.message||"Connexion impossible.");}
  finally{submit.disabled=false;}
 });
