@@ -285,7 +285,7 @@ html,body{overflow-x:hidden!important;overflow-y:auto!important}
   <label class="g4s-field-label" for="g4s-idea-name">Nom de la case</label>
   <input id="g4s-idea-name" class="g4s-text-input" maxlength="70" placeholder="Ex. Une sortie tous ensemble">
   <label class="g4s-field-label" for="g4s-idea-author">Proposé par</label>
-  <input id="g4s-idea-author" class="g4s-text-input" maxlength="50" placeholder="Ton prénom ou pseudo">
+  <input id="g4s-idea-author" class="g4s-text-input" maxlength="50" placeholder="Ton prénom ou pseudo" required>
   <label class="g4s-field-label" for="g4s-idea-color">Couleur du texte</label>
   <input id="g4s-idea-color" type="color" value="#eaf8ff" aria-label="Couleur du texte de l’idée" style="width:100%;height:34px;background:transparent;border:1px solid #6acde477;border-radius:8px;padding:3px;margin:0 0 10px">
   <label class="g4s-field-label" for="g4s-idea-image">Image de la case</label>
@@ -386,7 +386,7 @@ html,body{overflow-x:hidden!important;overflow-y:auto!important}
   };img.src=reader.result};reader.readAsDataURL(file);
  });
  addButton.addEventListener('click',async()=>{
-  if(loading)return;const name=nameInput.value.trim();if(!name){nameInput.focus();note('Ajoute un nom à ton idée avant de valider.');return}
+  if(loading)return;const name=nameInput.value.trim();if(!name){nameInput.focus();note('Ajoute un nom à ton idée avant de valider.');return}if(!authorInput?.value.trim()){authorInput?.focus();note('Indique qui a proposé cette idée.');return}
   loading=true;addButton.disabled=true;
   try{
    if(editingId){
